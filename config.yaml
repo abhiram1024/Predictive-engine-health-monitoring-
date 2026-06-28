@@ -1,0 +1,36 @@
+seed: 42
+
+dataset:
+  subset: "FD001"             # FD001 | FD002 | FD003 | FD004
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  max_rul: 125                # Piecewise RUL plateau cap (cycles)
+  window_size: 30             # Sliding window length (timesteps)
+  step_size: 1                # Window stride for training
+  val_fraction: 0.2           # Fraction of training engine units held out for validation
+
+preprocessing:
+  ewma_alpha: 0.1             # EWMA smoothing factor (lower = more smoothing)
+  n_features: 14              # Sensors to retain after monotonic degradation filtering
+
+model:
+  lstm_hidden_size: 128
+  lstm_num_layers: 2
+  lstm_dropout: 0.3           # Applied between LSTM layers; also used for MC Dropout in FC head
+  attention_heads: 4
+  attention_dropout: 0.1
+  fc_hidden_size: 64
+  mc_dropout_samples: 50      # Forward passes for uncertainty estimation
+
+training:
+  batch_size: 256
+  epochs: 100
+  lr: 0.001
+  weight_decay: 1.0e-4
+  T_max: 100                  # CosineAnnealingLR period (equals epochs)
+  eta_min: 1.0e-6
+  checkpoint_dir: "models/checkpoints"
+
+evaluation:
+  target_rmse_fd001: 14.3
+  target_nasa_fd001: 287.0
